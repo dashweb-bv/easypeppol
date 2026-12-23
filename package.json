@@ -1,0 +1,55 @@
+{
+  "name": "easypeppol",
+  "version": "1.0.0",
+  "description": "Send UBL invoices through Peppol from Node.js, with the PDF and attachments, and follow their status.",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "e-invoice",
+    "e-invoicing",
+    "einvoice",
+    "einvoicing",
+    "peppol-api",
+    "peppol-bis",
+    "invoice",
+    "invoicing",
+    "xml",
+    "pdf",
+    "api-client",
+    "typescript"
+  ],
+  "homepage": "https://www.budgetinvoice.com/developers",
+  "bugs": "https://github.com/dashweb-bv/easypeppol/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dashweb-bv/easypeppol.git"
+  },
+  "license": "MIT",
+  "author": "Dashweb B.V.",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "scripts": {
+    "check": "tsc -p tsconfig.lib.json && node --test",
+    "prepack": "tsc -p tsconfig.lib.json"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3"
+  }
+}
