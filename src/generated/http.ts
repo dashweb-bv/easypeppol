@@ -22,7 +22,7 @@ export interface ClientOptions {
 type Params = {
   idempotencyKey?: string;
   body?: object;
-  [pathOrQuery: string]: string | number | object | undefined;
+  [pathOrQuery: string]: string | number | boolean | object | undefined;
 };
 
 const MAX_WAIT_SECONDS = 60;
