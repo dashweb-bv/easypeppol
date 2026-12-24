@@ -1,6 +1,11 @@
 // Generated; do not edit.
 
-import type { ApiErrorBody, ApiErrorCode, ApiFieldError } from './types.js';
+import type {
+  ApiErrorBody,
+  ApiErrorCode,
+  ApiErrorProblem,
+  ApiFieldError,
+} from './types.js';
 
 /** An error that the API answered with. */
 export class ApiError extends Error {
@@ -18,8 +23,10 @@ export class ApiError extends Error {
   declare readonly requestId?: string;
   /** With status 429: the number of seconds to wait. */
   declare readonly retryAfter?: number;
-  /** With `duplicate_invoice`: the earlier submission. */
+  /** The submission of the invoice, when the API already has one. */
   declare readonly submissionId?: string;
+  /** With `invoice_has_problems`: what is wrong in the invoice. */
+  declare readonly problems?: ApiErrorProblem[];
 
   constructor(response: Response, body: Partial<ApiErrorBody> = {}) {
     // `statusCode` and `error` are older fields that new code does not use.

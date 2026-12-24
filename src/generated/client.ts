@@ -8,7 +8,7 @@ export class EasyPeppol {
   readonly #http: Http;
 
   constructor(options: ClientOptions) {
-    const http = new Http('easypeppol/1.0.0', options);
+    const http = new Http('easypeppol/1.1.0', options);
     this.#http = http;
   }
 
@@ -57,10 +57,63 @@ export class EasyPeppol {
    *
    * Returns the current status of one submission. Send an API key with the permission to request the status of e-invoices as a bearer token. A Test key only finds test submissions, a Live key only live ones.
    *
-   * Most invoices get their final status within a minute. Wait a few seconds between requests, and stop when the status is `delivered`, `failed` or `unconfirmed`. Use a callback URL to hear about changes without asking.
+   * While the status is `sending`, `sent` says whether the invoice went out. The delivery after that often takes less than a minute, but sometimes several minutes. Wait a few seconds between requests, and stop when the status is `delivered`, `failed` or `unconfirmed`. Use a callback URL to hear about changes without asking.
+   *
+   * An invoice that you sent as a PDF is first `reading`. With `awaiting_approval`, `review` holds the invoice that we read, for you to check and approve.
    */
   getStatus(params: types.GetStatusParams): Promise<types.PeppolInvoiceStatusResponse> {
     return this.#http.request('GET', '/v1/peppol/invoice/{submissionId}', params);
+  }
+
+  /**
+   * Submit one PDF invoice to Peppol
+   *
+   * Reads an invoice or credit note from a PDF, makes a UBL invoice of it and sends that through Peppol with the PDF in it. Use this route when your software makes no UBL. When it does, send the UBL with `POST /v1/peppol/invoice`: then nothing has to be read.
+   *
+   * **What happens**
+   * 1. The answer comes at once, with the status `reading`. Reading a PDF usually takes less than a minute, and longer when many are waiting.
+   * 2. The status becomes `awaiting_approval`. Your callback URL and `GET /v1/peppol/invoice/{submissionId}` give the invoice as data in `review`, with every problem that we found.
+   * 3. Compare `review.invoice` with the PDF and approve it with `POST /v1/peppol/invoice/{submissionId}/approve`, with corrections when something is wrong. From then on it goes like any other invoice: `sending`, and then `delivered`, `failed` or `unconfirmed`.
+   *
+   * **Sending immediately**
+   * - We read a PDF with AI, which can make mistakes, and an invoice that was sent cannot be taken back. That is why `sendImmediately` is `false` by default.
+   * - With `sendImmediately` `true`, the invoice goes out without your approval, but only when our checks find nothing: the lines add up to the total on the PDF, the sender is your company, the number was not sent before and the customer receives invoices on Peppol. Otherwise it still waits for your approval, so always handle `awaiting_approval`.
+   * - These checks do not see every mistake, such as a wrong description or due date.
+   *
+   * **The PDF**
+   * - One invoice or credit note in each PDF, in euros, at most 5 MB before base64 and 20 pages, without a password. A scan works when it is sharp.
+   * - The sender on the PDF has to be your own company.
+   * - We look for the Peppol ID of the customer on the PDF, in your earlier PDF invoices for this customer, and by its company registration number and VAT number.
+   * - A PDF that holds no invoice gets the status `failed` with the reason in `errorMessage`.
+   *
+   * **Limits**
+   * - You have 7 days to approve an invoice. After that it is `failed` and you send the PDF again.
+   * - At most 500 PDFs in 24 hours can stay without being sent. Test and Live count separately.
+   *
+   * **Repeating a request**
+   * - Send an `Idempotency-Key` header with a unique value per invoice, such as a UUID. When you get no response, repeat the request with the same key: you get the original submission.
+   *
+   * **Test and Live**
+   * - A Test key reads the PDF and checks it as a Live key does. When you approve it, the invoice goes to your own company and never to the customer.
+   * - A PDF invoice costs more than a UBL invoice, and only when it was sent with a Live key. The prices are in Factuur Simpel.
+   */
+  sendPdf(params: types.SendPdfParams): Promise<types.PeppolPdfInvoiceResponse> {
+    return this.#http.request('POST', '/v1/peppol/invoice/pdf', params);
+  }
+
+  /**
+   * Approve a PDF invoice and send it
+   *
+   * Sends an invoice that we read from a PDF and that has the status `awaiting_approval`.
+   *
+   * - Without `invoice` in the request, it goes out as we read it. That works when `review.canApprove` is `true`.
+   * - When something is wrong, take `review.invoice`, change it and send it back whole as `invoice`. We check it again.
+   * - When the customer has no Peppol ID yet, fill in `invoice.customer.peppolId`, such as `0106:00844444`. We remember it for the next PDF invoice for this customer, for Test and Live apart.
+   * - With `invoice_has_problems`, nothing was sent or changed. Correct what `problems` names with `blocking` `true` and approve the invoice again.
+   * - An invoice goes out once. When you repeat the request because you got no response, you can get `not_awaiting_approval`: request the status with `GET /v1/peppol/invoice/{submissionId}` to see that it was sent.
+   */
+  approvePdf(params: types.ApprovePdfParams): Promise<types.PeppolPdfInvoiceResponse> {
+    return this.#http.request('POST', '/v1/peppol/invoice/{submissionId}/approve', params);
   }
 
   /**

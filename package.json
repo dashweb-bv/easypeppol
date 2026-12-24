@@ -1,7 +1,7 @@
 {
   "name": "easypeppol",
-  "version": "1.0.0",
-  "description": "Send UBL invoices through Peppol from Node.js, with the PDF and attachments, and follow their status.",
+  "version": "1.1.0",
+  "description": "Send UBL and PDF invoices through Peppol from Node.js, and follow them with a webhook.",
   "keywords": [
     "peppol",
     "ubl",
@@ -11,6 +11,7 @@
     "einvoicing",
     "peppol-api",
     "peppol-bis",
+    "webhook",
     "invoice",
     "invoicing",
     "xml",
