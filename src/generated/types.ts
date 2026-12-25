@@ -1068,6 +1068,7 @@ export type ApiErrorCode =
   | 'pdf_encrypted'
   | 'pdf_too_large'
   | 'pdf_too_many_pages'
+  | 'peppol_registration_mismatch'
   | 'peppol_sending_not_enabled'
   | 'rate_limit_exceeded'
   | 'received_document_not_found'

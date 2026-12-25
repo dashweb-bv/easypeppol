@@ -17,15 +17,15 @@ Send invoices and credit notes through Peppol from Node.js with one call: give t
 
 This package, testing with a Test key and your Peppol registration are free. With a Live key you pay for each invoice that you send. You need no plan, and there is no monthly fee and no minimum volume.
 
-| Invoices per calendar month | Price per invoice |
-| --------------------------- | ----------------- |
-| 1 to 3,000                  | €0.35             |
-| 3,001 to 10,000             | €0.25             |
-| 10,001 to 50,000            | €0.18             |
-| 50,001 to 250,000           | €0.15             |
-| From 250,001                | €0.12             |
+| Invoices per year | Price per invoice |
+| ----------------- | ----------------- |
+| 1 to 3,000        | €0.35             |
+| 3,001 to 10,000   | €0.25             |
+| 10,001 to 50,000  | €0.18             |
+| 50,001 to 250,000 | €0.15             |
+| From 250,001      | €0.12             |
 
-All prices exclude VAT and can change, so [check the current prices](https://www.budgetinvoice.com/features/peppol-api#api-pricing-heading). Each price is only for the invoices in its own row: for 5,000 invoices in a month you pay 3,000 × €0.35 + 2,000 × €0.25 = €1,550.
+All prices exclude VAT and can change, so [check the current prices](https://www.budgetinvoice.com/features/peppol-api#api-pricing-heading). Each price is only for the invoices in its own row: for 5,000 invoices in a year you pay 3,000 × €0.35 + 2,000 × €0.25 = €1,550. We count from the moment you create your account, and start again at 0 each year.
 
 - **Only a PDF** costs €0.02 extra per invoice, because the API makes the e-invoice from it. An invoice as `details` costs the same as your own UBL, and a PDF or attachments with it cost nothing extra.
 - **Receiving** invoices and viewing them in your account is free. One that your software [gets](#receive-invoices), or that is forwarded by email, costs the same as an invoice that you send and counts in the same table. You pay for it once.
@@ -207,7 +207,7 @@ const { data } = await peppol.sendPdf({
 console.log(data.submissionId, data.status);
 ```
 
-The API reads the invoice with AI, which can make mistakes. So it sends nothing yet: the status becomes `awaiting_approval`, or `failed` when the PDF cannot be used. The [webhook message](#webhooks) and `getStatus` then have a `review`, with the `invoice` that it read and the `problems` that it found. Compare the invoice with the PDF before you approve it:
+The API reads the invoice from the PDF, and can make mistakes. So it sends nothing yet: the status becomes `awaiting_approval`, or `failed` when the PDF cannot be used. The [webhook message](#webhooks) and `getStatus` then have a `review`, with the `invoice` that it read and the `problems` that it found. Compare the invoice with the PDF before you approve it:
 
 ```js
 import { EasyPeppol } from 'easypeppol';
@@ -388,6 +388,8 @@ try {
 - `requestId` lets support find the request. Keep it in your log. Only an error that does not reach the API has none.
 - `submissionId` is the submission that the API already has: the earlier one when the `code` is `duplicate_invoice`, if you sent that one with the API, or the new one after `sendAndWait`.
 - `problems` is what is wrong in the invoice when the `code` is `invoice_has_problems`, after `approvePdf`.
+
+Any other error means that no answer came, or that the call has a mistake, such as an `idempotencyKey` with a space in it. After a mistake, nothing was sent.
 
 ### Repeat a request
 

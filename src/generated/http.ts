@@ -131,7 +131,13 @@ export class Http {
       Authorization: `Bearer ${this.#apiKey}`,
       'User-Agent': this.#userAgent,
     };
-    if (idempotencyKey != null) headers['Idempotency-Key'] = idempotencyKey;
+    if (idempotencyKey != null) {
+      // The rule of the API, which refuses every other key.
+      if (!/^[\x21-\x7e]+$/.test(idempotencyKey)) {
+        throw new TypeError('idempotencyKey is missing or not valid');
+      }
+      headers['Idempotency-Key'] = idempotencyKey;
+    }
     if (body != null) headers['Content-Type'] = 'application/json';
     // Before the first attempt, so that a repeated request is the same one.
     const json = body == null ? undefined : JSON.stringify(body);
