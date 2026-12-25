@@ -8,7 +8,7 @@ export class EasyPeppol {
   readonly #http: Http;
 
   constructor(options: ClientOptions) {
-    const http = new Http('easypeppol/1.4.0', options);
+    const http = new Http('easypeppol/1.5.0', options);
     this.#http = http;
   }
 

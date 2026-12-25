@@ -1,6 +1,6 @@
 {
   "name": "easypeppol",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Send invoices and credit notes through Peppol from Node.js, with or without UBL, follow them with a webhook, and receive invoices.",
   "keywords": [
     "peppol",
@@ -18,9 +18,10 @@
     "xml",
     "pdf",
     "api-client",
+    "sdk",
     "typescript"
   ],
-  "homepage": "https://www.budgetinvoice.com/developers",
+  "homepage": "https://www.budgetinvoice.com/developers/easypeppol/nodejs",
   "bugs": "https://github.com/dashweb-bv/easypeppol/issues",
   "repository": {
     "type": "git",
